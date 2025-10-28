@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SoulSync — Feel Seen</title>
+  <style>
+    /* Reset & Base */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a1a;
+      color: #e0d9ff;
+      line-height: 1.5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* App Shell */
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #0a0a1a;
+      box-shadow: 0 0 60px rgba(159, 128, 255, 0.2);
+      overflow: hidden;
+    }
+
+    /* Header */
+    header {
+      padding: 1rem 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(159, 128, 255, 0.2);
+      position: sticky;
+      top: 0;
+      background: rgba(10, 10, 26, 0.95);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, #c8b3ff, #9f80ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-icon {
+      width: 28px; height: 28px; background: #9f80ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+    }
+
+    /* Main Feed */
+    main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 0;
+      background: #0a0a1a;
+    }
+
+    /* Soul Journal Card */
+    .journal {
+      background: rgba(80, 40, 120, 0.4);
+      margin: 0 1.2rem 1.5rem;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(159, 128, 255, 0.3);
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+    }
+    .journal:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(159, 128, 255, 0.3);
+    }
+
+    .video-container {
+      position: relative;
+      height: 380px;
+      background: #1a0b2e;
+      overflow: hidden;
+    }
+    .video-placeholder {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.85);
+    }
+    .play-button {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 70px; height: 70px;
+      background: rgba(159, 128, 255, 0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      color: #0a0a1a;
+      box-shadow: 0 0 30px rgba(159, 128, 255, 0.6);
+      animation: pulse 2s infinite;
+    }
+
+    .journal-meta {
+      padding: 1.2rem;
+    }
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #ff6b9d, #9f80ff); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9rem; color: #0a0a1a;
+    }
+    .username { font-weight: 600; }
+    .timestamp { font-size: 0.8rem; opacity: 0.7; }
+
+    .caption {
+      margin: 0.8rem 0;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .mood-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin: 0.8rem 0;
+    }
+    .mood-tag {
+      background: rgba(159, 128, 255, 0.2);
+      color: #c8b3ff;
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(159, 128, 255, 0.4);
+    }
+
+    /* Resonates (Not Likes) */
+    .resonates {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid rgba(159, 128, 255, 0.15);
+    }
+    .resonate-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: none;
+      border: none;
+      color: #e0d9ff;
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 0.5rem;
+      border-radius: 12px;
+      transition: all 0.2s;
+    }
+    .resonate-btn:hover {
+      background: rgba(159, 128, 255, 0.15);
+    }
+    .resonate-btn.active {
+      color: #ff6b9d;
+      font-weight: 600;
+    }
+    .resonate-count {
+      font-weight: 600;
+    }
+
+    /* Create Button */
+    .create-btn {
+      position: fixed;
+      bottom: 80px;
+      right: 20px;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #9f80ff, #ff6b9d);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      color: #0a0a1a;
+      box-shadow: 0 10px 30px rgba(159, 128, 255, 0.5);
+      z-index: 99;
+      animation: float 3sEase-in-out infinite;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      display: flex;
+      justify-content: space-around;
+      padding: 0.8rem 0;
+      background: rgba(10, 10, 26, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(159, 128, 255, 0.2);
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+      color: #9f80ff;
+      font-size: 0.75rem;
+      padding: 0.5rem;
+      border-radius: 12px;
+      transition: all 0.2s;
+    }
+    .nav-item.active {
+      color: #ff6b9d;
+      background: rgba(255, 107, 157, 0.15);
+    }
+    .nav-item svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Vibe Circles */
+    .vibe-circles {
+      padding: 1.2rem;
+    }
+    .vibe-circle {
+      background: rgba(100, 50, 140, 0.4);
+      border-radius: 20px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(159, 128, 255, 0.3);
+    }
+    .vibe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.8rem;
+    }
+    .vibe-name { font-weight: 600; }
+    .vibe-members { font-size: 0.8rem; opacity: 0.7; }
+
+    /* Create Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      background: #1a0b2e;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 400px;
+      padding: 1.5rem;
+      border: 1px solid rgba(159, 128, 255, 0.4);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      color: #e0d9ff;
+      cursor: pointer;
+    }
+
+    .record-btn {
+      width: 80px;
+      height: 80px;
+      background: #ff6b9d;
+      border-radius: 50%;
+      margin: 2rem auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: white;
+      box-shadow: 0 0 40px rgba(255, 107, 157, 0.6);
+    }
+    .record-btn.recording {
+      background: #ff4757;
+      animation: recordingPulse 1.5s infinite;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100px;
+      background: rgba(80, 40, 120, 0.4);
+      border: 1px solid rgba(159, 128, 255, 0.3);
+      border-radius: 16px;
+      padding: 1rem;
+      color: #e0d9ff;
+      font-family: inherit;
+      resize: none;
+      margin: 1rem 0;
+    }
+
+    .post-btn {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, #9f80ff, #ff6b9d);
+      border: none;
+      border-radius: 16px;
+      color: #0a0a1a;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+
+    /* Animations */
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes recordingPulse {
+      0%, 100% { box-shadow: 0 0 40px rgba(255, 71, 87, 0.6); }
+      50% { box-shadow: 0 0 60px rgba(255, 71, 87, 0.9); }
+    }
+
+    /* Responsive */
+    @media (min-width: 768px) {
+      .app { max-width: 480px; border-radius: 32px; overflow: hidden; margin: 2rem auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header>
+      <div class="logo">SoulSync</div>
+      <div class="nav-icon">AI</div>
+    </header>
+
+    <!-- Main Feed -->
+    <main id="feed">
+      <!-- Sample Soul Journal -->
+      <article class="journal">
+        <div class="video-container">
+          <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&h=600&fit=crop" alt="Soul Journal" class="video-placeholder">
+          <div class="play-button">Play</div>
+        </div>
+        <div class="journal-meta">
+          <div class="user">
+            <div class="avatar">L</div>
+            <div>
+              <div class="username">LunaDreamer</div>
+              <div class="timestamp">2 hours ago</div>
+            </div>
+          </div>
+          <p class="caption">Today felt like floating through a purple sunset. I let go of the need to perform and just existed. The colors in the sky matched my soul. This is me, unfiltered.</p>
+          <div class="mood-tags">
+            <span class="mood-tag">Calm</span>
+            <span class="mood-tag">Reflective</span>
+            <span class="mood-tag">Hopeful</span>
+          </div>
+          <div class="resonates">
+            <button class="resonate-btn active">
+              <span>Resonates</span> <span class="resonate-count">42</span>
+            </button>
+            <button class="resonate-btn">
+              <span>Comment</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Another Journal -->
+      <article class="journal">
+        <div class="video-container">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=600&fit=crop" alt="Soul Journal" class="video-placeholder">
+          <div class="play-button">Play</div>
+        </div>
+        <div class="journal-meta">
+          <div class="user">
+            <div class="avatar">M</div>
+            <div>
+              <div class="username">MindfulAlex</div>
+              <div class="timestamp">5 hours ago</div>
+            </div>
+          </div>
+          <p class="caption">Morning pages turned into a song. I recorded my thoughts with guitar. No filters, no edits. Just raw emotion. This platform makes me feel safe to share.</p>
+          <div class="mood-tags">
+            <span class="mood-tag">Creative</span>
+            <span class="mood-tag">Vulnerable</span>
+            <span class="mood-tag">Joyful</span>
+          </div>
+          <div class="resonates">
+            <button class="resonate-btn">
+              <span>Resonates</span> <span class="resonate-count">38</span>
+            </button>
+            <button class="resonate-btn">
+              <span>Comment</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <!-- Create Button -->
+    <button class="create-btn" id="createBtn">+</button>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <div class="nav-item active">
+        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16z"/><circle cx="12" cy="12" r="6"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="nav-item">
+        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16z"/><path d="M15 9l-6 6m0-6l6 6"/></svg>
+        <span>Circles</span>
+      </div>
+      <div class="nav-item">
+        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16z"/><path d="M12 7v5l3 3"/></svg>
+        <span>Reflect</span>
+      </div>
+      <div class="nav-item">
+        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16z"/><circle cx="12" cy="10" r="2"/><path d="M12 14h.01"/></svg>
+        <span>Profile</span>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Create Modal -->
+  <div class="modal" id="createModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Create Soul Journal</h3>
+        <button class="close-modal" id="closeModal">×</button>
+      </div>
+      <p>Record a 30–90 second video diary. Add music, effects, and your truth.</p>
+      <div style="text-align: center;">
+        <button class="record-btn" id="recordBtn">Record</button>
+        <p id="recordStatus">Tap to start recording</p>
+      </div>
+      <textarea placeholder="Add a caption (optional)..."></textarea>
+      <button class="post-btn">Post to Feed</button>
+    </div>
+  </div>
+
+  <script>
+    // Modal Controls
+    const createBtn = document.getElementById('createBtn');
+    const createModal = document.getElementById('createModal');
+    const closeModal = document.getElementById('closeModal');
+    const recordBtn = document.getElementById('recordBtn');
+    const recordStatus = document.getElementById('recordStatus');
+
+    createBtn.addEventListener('click', () => {
+      createModal.classList.add('active');
+    });
+
+    closeModal.addEventListener('click', () => {
+      createModal.classList.remove('active');
+      recordBtn.classList.remove('recording');
+      recordStatus.textContent = 'Tap to start recording';
+    });
+
+    // Simulate Recording
+    let recording = false;
+    recordBtn.addEventListener('click', () => {
+      recording = !recording;
+      if (recording) {
+        recordBtn.classList.add('recording');
+        recordStatus.textContent = 'Recording... (tap to stop)';
+      } else {
+        recordBtn.classList.remove('recording');
+        recordStatus.textContent = 'Recording complete! Add caption and post.';
+      }
+    });
+
+    // Resonates Button
+    document.querySelectorAll('.resonate-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (this.querySelector('span').textContent === 'Resonates') {
+          this.classList.toggle('active');
+          const count = this.querySelector('.resonate-count');
+          const current = parseInt(count.textContent);
+          count.textContent = this.classList.contains('active') ? current + 1 : current - 1;
+        }
+      });
+    });
+
+    // Auto-play video on scroll (demo)
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const video = entry.target.querySelector('.video-placeholder');
+        if (entry.isIntersecting) {
+          video.style.transform = 'scale(1.02)';
+          video.style.transition = 'transform 0.3s ease';
+        } else {
+          video.style.transform = 'scale(1)';
+        }
+      });
+    }, { threshold: 0.7 });
+
+    document.querySelectorAll('.journal').forEach(journal => {
+      observer.observe(journal);
+    });
+  </script>
+</body>
+</html>
